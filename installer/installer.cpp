@@ -1,4 +1,4 @@
-// installer.cpp —— Syncthing 托盘 + Syncthing 一体化安装包（Win32 C++）
+// installer.cpp —— SyncLight + Syncthing 一体化安装包（Win32 C++）
 //
 // 同一份源码构建两个产物（见 build.py）：
 //   默认                  → 安装器（内嵌压缩 payload 与卸载器）
@@ -7,7 +7,7 @@
 // 设计对照原 NSIS 版：
 //   · 装到 %LOCALAPPDATA%\Programs\Syncthing（当前用户，无需管理员）
 //   · 托盘查找顺序第 2 位即同目录 syncthing.exe，装完即可管理
-//   · 两条 HKCU Run 自启：SyncthingTray（托盘）+ Syncthing（同步服务）
+//   · 两条 HKCU Run 自启：SyncLight（托盘）+ Syncthing（同步服务）
 //   · 卸载默认保留配置与索引；Run 项只删指向本安装目录的
 //   · 全程原生 API，不依赖 PowerShell / NSIS 运行时
 
@@ -38,16 +38,16 @@
 namespace fs = std::filesystem;
 
 // ── 常量 ────────────────────────────────────────────────────────────────
-static const wchar_t* kTrayExe   = L"Syncthing托盘_v1.0.0.exe";
+static const wchar_t* kTrayExe   = L"SyncLight_v1.1.0.exe";
 static const wchar_t* kStExe     = L"syncthing.exe";
 #ifndef BUILD_UNINSTALLER
 static const wchar_t* kStVersion = L"2.1.7";
-static const wchar_t* kTitle     = L"Syncthing 托盘 一体化安装包";
+static const wchar_t* kTitle     = L"SyncLight 一体化安装包";
 static const int RES_UNINSTALLER = 2000;  // RCDATA：卸载器 exe（仅安装器内嵌）
 #endif
 static const wchar_t* kRunKey    = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-static const wchar_t* kArpKey    = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SyncthingTray";
-static const wchar_t* kAppKey    = L"Software\\SyncthingTray";
+static const wchar_t* kArpKey    = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SyncLight";
+static const wchar_t* kAppKey    = L"Software\\SyncLight";
 
 static const int RES_MANIFEST    = 1000;  // RCDATA：清单
 
@@ -425,24 +425,24 @@ static bool InstallSteps(const InstallParams& p, std::wstring& err) {
     std::wstring programs = KnownFolder(FOLDERID_Programs);
     std::wstring desktop  = KnownFolder(FOLDERID_Desktop);
     if (!programs.empty()) {
-        std::wstring sm = programs + L"\\Syncthing 托盘";
+        std::wstring sm = programs + L"\\SyncLight";
         fs::create_directories(fs::path(sm), ec);
-        CreateShortcut(trayPath, sm + L"\\Syncthing 托盘.lnk", p.dir);
-        CreateShortcut(uninstPath, sm + L"\\卸载 Syncthing 托盘.lnk", p.dir);
+        CreateShortcut(trayPath, sm + L"\\SyncLight.lnk", p.dir);
+        CreateShortcut(uninstPath, sm + L"\\卸载 SyncLight.lnk", p.dir);
     }
     if (p.desktop && !desktop.empty())
-        CreateShortcut(trayPath, desktop + L"\\Syncthing 托盘.lnk", p.dir);
+        CreateShortcut(trayPath, desktop + L"\\SyncLight.lnk", p.dir);
 
     PostProgress(p.hwnd, 930, L"正在写入启动项…");
     if (p.autoTray)
-        RegSetStr(kRunKey, L"SyncthingTray", L"\"" + trayPath + L"\" --autostart");
+        RegSetStr(kRunKey, L"SyncLight", L"\"" + trayPath + L"\" --autostart");
     if (p.autoSync)
         RegSetStr(kRunKey, L"Syncthing", L"\"" + stPath + L"\" --no-browser --no-restart");
 
     uint64_t sizeKb = total / 1024 + 500;
-    RegSetStr(kArpKey, L"DisplayName", std::wstring(L"Syncthing 托盘（含 Syncthing v") + kStVersion + L"）");
-    RegSetStr(kArpKey, L"DisplayVersion", L"1.0.0");
-    RegSetStr(kArpKey, L"Publisher", L"Syncthing 托盘项目");
+    RegSetStr(kArpKey, L"DisplayName", std::wstring(L"SyncLight（含 Syncthing v") + kStVersion + L"）");
+    RegSetStr(kArpKey, L"DisplayVersion", L"1.1.0");
+    RegSetStr(kArpKey, L"Publisher", L"SyncLight项目");
     RegSetStr(kArpKey, L"DisplayIcon", trayPath);
     RegSetStr(kArpKey, L"UninstallString", L"\"" + uninstPath + L"\"");
     RegSetStr(kArpKey, L"InstallLocation", p.dir);
@@ -515,7 +515,7 @@ static void CreateControls(HWND hwnd) {
     MakeCtl(hwnd, L"STATIC", kTitle, SS_LEFT, 16, 14, 448, 24, IDC_TITLE, g_fontTitle);
     MakeCtl(hwnd, L"STATIC",
             L"将一次性安装：\r\n"
-            L"  · Syncthing 托盘 v1.0.0 —— 托盘状态灯与启动/停止管理\r\n"
+            L"  · SyncLight v1.1.0 —— 托盘状态灯与启动/停止管理\r\n"
             L"  · Syncthing v2.1.7（Windows x64 官方原版）\r\n"
             L"装完即可用托盘直接管理同步，无需单独下载。",
             SS_LEFT, 16, 46, 448, 66, IDC_INFO);
@@ -541,7 +541,7 @@ static void CreateControls(HWND hwnd) {
             L"双击托盘图标可打开 Web 界面，添加设备与同步文件夹。\r\n"
             L"新电脑需在 Web 界面配对设备后才会开始同步。",
             SS_LEFT, 16, 136, 448, 60, IDC_DONEINFO);
-    MakeCtl(hwnd, L"BUTTON", L"立即启动 Syncthing 托盘", BS_AUTOCHECKBOX, 16, 210, 448, 20, IDC_CHK_LAUNCH);
+    MakeCtl(hwnd, L"BUTTON", L"立即启动 SyncLight", BS_AUTOCHECKBOX, 16, 210, 448, 20, IDC_CHK_LAUNCH);
     MakeCtl(hwnd, L"BUTTON", L"完成", BS_DEFPUSHBUTTON, 372, 312, 92, 30, IDC_FINISH);
 
     // 默认值
@@ -669,7 +669,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPara
 int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
     if (!EnvSupported()) return 1;
 
-    HANDLE mutex = CreateMutexW(nullptr, TRUE, L"SyncthingTrayBundleInstaller");
+    HANDLE mutex = CreateMutexW(nullptr, TRUE, L"SyncLightBundleInstaller");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         MessageBoxW(nullptr, L"安装程序已在运行。", kTitle, MB_OK | MB_ICONINFORMATION);
         return 0;
@@ -728,7 +728,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     const std::wstring dir = ExeDir();
-    const wchar_t* title = L"卸载 Syncthing 托盘";
+    const wchar_t* title = L"卸载 SyncLight";
 
     auto own = FindOwnProcesses(dir);  // 已排除自身
     if (!own.empty()) {
@@ -738,7 +738,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             return 0;
         KillProcesses(own);
     } else {
-        if (MessageBoxW(nullptr, L"确定要卸载 Syncthing 托盘（含 Syncthing）吗？",
+        if (MessageBoxW(nullptr, L"确定要卸载 SyncLight（含 Syncthing）吗？",
                         title, MB_YESNO | MB_ICONQUESTION) != IDYES)
             return 0;
     }
@@ -754,16 +754,16 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     // 快捷方式
     std::wstring programs = KnownFolder(FOLDERID_Programs);
     std::wstring desktop  = KnownFolder(FOLDERID_Desktop);
-    if (!desktop.empty()) DeleteFileW((desktop + L"\\Syncthing 托盘.lnk").c_str());
+    if (!desktop.empty()) DeleteFileW((desktop + L"\\SyncLight.lnk").c_str());
     if (!programs.empty()) {
-        std::wstring sm = programs + L"\\Syncthing 托盘";
-        DeleteFileW((sm + L"\\Syncthing 托盘.lnk").c_str());
-        DeleteFileW((sm + L"\\卸载 Syncthing 托盘.lnk").c_str());
+        std::wstring sm = programs + L"\\SyncLight";
+        DeleteFileW((sm + L"\\SyncLight.lnk").c_str());
+        DeleteFileW((sm + L"\\卸载 SyncLight.lnk").c_str());
         RemoveDirectoryW(sm.c_str());
     }
 
     // 注册表：自启项只删指向本目录的
-    RegDeleteRunIfUnder(L"SyncthingTray", dir);
+    RegDeleteRunIfUnder(L"SyncLight", dir);
     RegDeleteRunIfUnder(L"Syncthing", dir);
     RegDeleteKeyW(HKEY_CURRENT_USER, kArpKey);
     RegDeleteKeyW(HKEY_CURRENT_USER, kAppKey);
@@ -772,14 +772,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     if (MessageBoxW(nullptr,
                     L"是否同时删除 Syncthing 配置与托盘数据？\n\n"
                     L"  %LOCALAPPDATA%\\Syncthing（设备身份、配对、同步索引）\n"
-                    L"  %LOCALAPPDATA%\\SyncthingTray（托盘日志）\n\n"
+                    L"  %LOCALAPPDATA%\\SyncLight（托盘日志）\n\n"
                     L"选「否」保留，重装后可沿用原设备身份。\n同步文件夹里的文件不会被删除。",
                     title, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) == IDYES) {
         std::error_code ec;
         std::wstring la = LocalAppData();
         if (!la.empty()) {
             fs::remove_all(fs::path(la + L"\\Syncthing"), ec);
-            fs::remove_all(fs::path(la + L"\\SyncthingTray"), ec);
+            fs::remove_all(fs::path(la + L"\\SyncLight"), ec);
         }
     }
 

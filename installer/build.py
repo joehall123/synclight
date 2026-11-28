@@ -2,9 +2,9 @@
 # build.py —— 在 macOS 上交叉构建 Win32 C++ 一体化安装包
 #
 # 依赖：brew install mingw-w64
-# 前提：上级目录有 Syncthing托盘_v1.0.0.exe 与同名升级说明.txt；
+# 前提：上级目录有 SyncLight_v1.1.0.exe 与升级说明（根目录或 docs/ 均可）；
 #       本目录有 assets/app.ico、installer.manifest、zlib/（inflate 子集）
-# 产物：上级目录/Syncthing托盘_一体化安装包_v1.0.0.exe
+# 产物：上级目录/SyncLight_一体化安装包_v1.1.0.exe
 #
 # 流程：压缩 payload(zlib) → 生成清单与 RC → windres →
 #       先编卸载器（无 payload）→ 再编安装器（内嵌 payload + 卸载器）
@@ -29,8 +29,9 @@ WINDRES = "x86_64-w64-mingw32-windres"
 
 ST_VERSION = "2.1.7"
 ST_SHA256 = "3ce7da770f546a8d02b65b2e7ee31f2a3b8b7c3f990ede045590cca4172ecfe1"
-TRAY = "Syncthing托盘_v1.0.0.exe"
-OUT_NAME = "Syncthing托盘_一体化安装包_v1.0.0.exe"
+TRAY = "SyncLight_v1.1.0.exe"
+NOTE = "SyncLight_v1.1.0_升级说明.txt"
+OUT_NAME = "SyncLight_一体化安装包_v1.1.0.exe"
 
 # (资源ID, 文件名) —— 与 installer.cpp 的 RES_MANIFEST=1000 / RES_UNINSTALLER=2000 不冲突
 FILES = [
@@ -38,7 +39,7 @@ FILES = [
     (1002, "syncthing.exe"),
     (1003, "Syncthing-LICENSE.txt"),
     (1004, "Syncthing-AUTHORS.txt"),
-    (1005, "Syncthing托盘_v1.0.0_升级说明.txt"),
+    (1005, NOTE),
 ]
 
 ZLIB_OBJS = ["adler32", "crc32", "inflate", "inffast", "inftrees", "uncompr", "zutil"]
@@ -52,10 +53,19 @@ def run(cmd):
     subprocess.run([str(c) for c in cmd], check=True, cwd=SRC)
 
 
+def locate(name: str) -> str:
+    """在工程根与 docs/ 下查找构建输入，找不到直接报错（不静默跳过）。"""
+    for base in (ROOT, os.path.join(ROOT, "docs")):
+        p = os.path.join(base, name)
+        if os.path.isfile(p):
+            return p
+    sys.exit(f"缺少构建输入：{name}\n已查找过：{ROOT}\\ 与 {ROOT}\\docs\\")
+
+
 def ensure_payload():
     os.makedirs(PAY, exist_ok=True)
-    shutil.copy2(os.path.join(ROOT, TRAY), PAY)
-    shutil.copy2(os.path.join(ROOT, "Syncthing托盘_v1.0.0_升级说明.txt"), PAY)
+    shutil.copy2(locate(TRAY), PAY)
+    shutil.copy2(locate(NOTE), PAY)
     if not os.path.exists(os.path.join(PAY, "syncthing.exe")):
         print(f"下载 Syncthing v{ST_VERSION}（Windows amd64）...", flush=True)
         zpath = os.path.join(BUILD, "syncthing.zip")
@@ -102,8 +112,8 @@ def write_rc(path, desc, orig_name, with_payload, uninst=None):
         lines.append(f'2000 RCDATA "{uninst}"')
     lines += [
         '1 VERSIONINFO',
-        'FILEVERSION 1,0,0,0',
-        'PRODUCTVERSION 1,0,0,0',
+        'FILEVERSION 1,1,0,0',
+        'PRODUCTVERSION 1,1,0,0',
         'FILEOS 0x40004L',
         'FILETYPE 0x1L',
         'FILESUBTYPE 0x0L',
@@ -113,10 +123,10 @@ def write_rc(path, desc, orig_name, with_payload, uninst=None):
         '    BLOCK "080404b0"',
         '    BEGIN',
         f'      VALUE "FileDescription", "{desc}"',
-        '      VALUE "FileVersion", "1.0.0.0"',
-        '      VALUE "ProductName", "Syncthing 托盘 一体化安装包"',
-        '      VALUE "ProductVersion", "1.0.0"',
-        '      VALUE "LegalCopyright", "Syncthing 托盘项目"',
+        '      VALUE "FileVersion", "1.1.0.0"',
+        '      VALUE "ProductName", "SyncLight 一体化安装包"',
+        '      VALUE "ProductVersion", "1.1.0"',
+        '      VALUE "LegalCopyright", "SyncLight项目"',
         f'      VALUE "OriginalFilename", "{orig_name}"',
         '    END',
         '  END',
@@ -147,11 +157,11 @@ def main():
         run([CC, "-O2", "-c", f"zlib/{n}.c", "-o", f"build/{n}.o"])
 
     write_rc(os.path.join(BUILD, "uninstall.rc"),
-             "Syncthing 托盘 卸载程序", "uninstall.exe", with_payload=False)
+             "SyncLight 卸载程序", "uninstall.exe", with_payload=False)
     link("build/uninstall.rc", "build/uninstall.exe", ["-DBUILD_UNINSTALLER"])
 
     write_rc(os.path.join(BUILD, "install.rc"),
-             "Syncthing 托盘 v1.0.0 + Syncthing v2.1.7 (Windows x64) 一体化安装包",
+             "SyncLight v1.1.0 + Syncthing v2.1.7 (Windows x64) 一体化安装包",
              OUT_NAME, with_payload=True, uninst=os.path.join(BUILD, "uninstall.exe"))
     link("build/install.rc", "build/installer.exe")
 

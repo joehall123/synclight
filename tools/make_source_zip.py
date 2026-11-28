@@ -21,7 +21,7 @@ EXCLUDE_DIRS = {
     "build", "dist", "__pycache__", ".git", ".venv", "venv",
     ".idea", ".vscode", ".mypy_cache", ".pytest_cache",
 }
-EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".log", ".zip", ".bak"}
+EXCLUDE_SUFFIXES = {".pyc", ".pyo", ".log", ".zip", ".bak", ".exe", ".msi"}
 EXCLUDE_PREFIXES = ("_ui_shots", "_verify", ".bak_")
 
 

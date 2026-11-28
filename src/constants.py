@@ -1,4 +1,4 @@
-"""Syncthing 托盘 —— 全局常量与路径解析。
+"""SyncLight —— 全局常量与路径解析。
 
 版本号唯一数据源：本文件的 APP_VERSION。打包 spec、关于对话框、
 交付件命名全部从这里取，禁止在别处硬编码。
@@ -12,10 +12,12 @@ import sys
 from pathlib import Path
 
 # ── 身份 ────────────────────────────────────────────────────────────────
-APP_NAME = "Syncthing 托盘"        # 界面显示（带空格，便于阅读）
-APP_FILE_STEM = "Syncthing托盘"    # 文件名前缀（不带空格，便于命令行）
-APP_VERSION = "1.0.0"
-APP_ID = "SyncthingTray"
+# 更名记录：v1.0.0 名为「Syncthing 托盘 / SyncthingTray」，因与第三方开源
+# 项目 Martchus/syncthingtray 重名，v1.1.0 起更名 SyncLight。
+APP_NAME = "SyncLight"        # 界面显示
+APP_FILE_STEM = "SyncLight"   # 文件名前缀（不带空格，便于命令行）
+APP_VERSION = "1.1.0"
+APP_ID = "SyncLight"          # 数据目录名与自启项标识
 
 # ── Syncthing REST API ──────────────────────────────────────────────────
 API_HOST = "127.0.0.1"

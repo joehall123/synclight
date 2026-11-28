@@ -32,7 +32,7 @@ from .style import menu_qss
 log = logging.getLogger(__name__)
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_VALUE = "SyncthingTray"
+RUN_VALUE = "SyncLight"
 
 CREATE_NO_WINDOW = 0x08000000
 DETACHED_PROCESS = 0x00000008
