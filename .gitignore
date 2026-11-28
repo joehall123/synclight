@@ -16,3 +16,14 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
+
+# 交付件：exe 与源码包体积大、是二进制，走 Release 发布，不进仓库
+*.exe
+*_源码.zip
+
+# 一体化安装器的构建中间产物
+# build.py 会下载 Syncthing 并解出 payload/，这些都可再生
+installer/payload/
+installer/*.o
+installer/*.res
+installer/*.rc

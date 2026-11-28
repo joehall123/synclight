@@ -23,9 +23,21 @@ ROOT = os.path.dirname(SRC)
 BUILD = os.path.join(SRC, "build")
 PAY = os.path.join(SRC, "payload")
 
-CXX = "x86_64-w64-mingw32-g++"
-CC = "x86_64-w64-mingw32-gcc"
-WINDRES = "x86_64-w64-mingw32-windres"
+def _tool(*names: str) -> str:
+    """按顺序取第一个在 PATH 里找得到的工具名。
+
+    macOS 交叉工具链用带前缀名（x86_64-w64-mingw32-g++），
+    Windows 上的 WinLibs 只有无前缀名（g++），两种都要兼容。
+    """
+    for n in names:
+        if shutil.which(n):
+            return n
+    return names[0]   # 都没找到：返回带前缀名，后续 run() 报错，错误信息更明确
+
+
+CXX = _tool("x86_64-w64-mingw32-g++", "g++")
+CC = _tool("x86_64-w64-mingw32-gcc", "gcc")
+WINDRES = _tool("x86_64-w64-mingw32-windres", "windres")
 
 ST_VERSION = "2.1.7"
 ST_SHA256 = "3ce7da770f546a8d02b65b2e7ee31f2a3b8b7c3f990ede045590cca4172ecfe1"
@@ -99,17 +111,29 @@ def compress_payload():
     open(os.path.join(BUILD, "manifest.bin"), "wb").write(manifest)
 
 
+def _rc_path(p) -> str:
+    """RC 文件里的路径一律写成正斜杠。
+
+    windres 会把反斜杠当转义符解析：Windows 路径 "...\\installer\\build\\x.bin"
+    里的 \\b 会变成退格符，最终报 "can't open file ...installeruild/x.bin"。
+    在 macOS 上路径本来就没有反斜杠，所以这个坑只在 Windows 上暴露。
+    """
+    return str(p).replace("\\", "/")
+
+
 def write_rc(path, desc, orig_name, with_payload, uninst=None):
+    src = _rc_path(SRC)
+    build = _rc_path(BUILD)
     lines = [
         '#pragma code_page(65001)',
-        f'1 ICON "{SRC}/assets/app.ico"',
-        f'1 24 "{SRC}/installer.manifest"',
-        f'1000 RCDATA "{BUILD}/manifest.bin"',
+        f'1 ICON "{src}/assets/app.ico"',
+        f'1 24 "{src}/installer.manifest"',
+        f'1000 RCDATA "{build}/manifest.bin"',
     ]
     if with_payload:
         for rid, _ in FILES:
-            lines.append(f'{rid} RCDATA "{BUILD}/blob_{rid}.bin"')
-        lines.append(f'2000 RCDATA "{uninst}"')
+            lines.append(f'{rid} RCDATA "{build}/blob_{rid}.bin"')
+        lines.append(f'2000 RCDATA "{_rc_path(uninst)}"')
     lines += [
         '1 VERSIONINFO',
         'FILEVERSION 1,1,0,0',
