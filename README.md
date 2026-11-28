@@ -13,12 +13,12 @@
 
 | 文件 | 适用场景 |
 |---|---|
-| `Syncthing托盘_一体化安装包_v1.0.0.exe`（约 61 MB，**推荐**） | 全新机器，一次装好「托盘 + Syncthing」两样东西 |
-| `Syncthing托盘_v1.0.0.exe`（约 45 MB） | 已经装好 Syncthing 2.x，只想要托盘 |
+| `SyncthingTray-Setup-v1.0.0.exe`（约 61 MB，**推荐**） | 全新机器，一次装好「托盘 + Syncthing」两样东西 |
+| `SyncthingTray-v1.0.0.exe`（约 45 MB） | 已经装好 Syncthing 2.x，只想要托盘 |
 
 ### 一体化安装包
 
-1. 双击 `Syncthing托盘_一体化安装包_v1.0.0.exe`。
+1. 双击 `SyncthingTray-Setup-v1.0.0.exe`。
    SmartScreen 提示「已保护你的电脑」时，点「更多信息」→「仍要运行」（安装包未做数字签名，属正常现象）。
 2. 一路下一步。组件页四个勾默认全开，建议保持：主程序、桌面快捷方式、开机自动启动托盘、开机自动启动同步（Syncthing）。
 3. 点完成。同步服务会在后台启动，托盘图标出现。
@@ -29,7 +29,7 @@
 
 ### 只装托盘
 
-把 `Syncthing托盘_v1.0.0.exe` 放到任意目录双击即可。托盘按以下顺序找 Syncthing：
+把 `SyncthingTray-v1.0.0.exe` 放到任意目录双击即可。托盘按以下顺序找 Syncthing：
 
 1. 环境变量 `SYNCTHING_EXE`
 2. 与托盘 exe 同目录
